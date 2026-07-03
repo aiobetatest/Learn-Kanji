@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f172a">
+<title>Kanji Practice — N5</title>
+<style>
+  :root{
+    --bg:#0f172a; --panel:#1e293b; --panel2:#243349; --row:#1b2740;
+    --text:#e8eef7; --muted:#93a4bd; --faint:#64748b;
+    --accent:#7c9cff; --accent2:#a78bfa; --good:#34d399; --bad:#f87171; --warn:#f59e0b;
+    --border:#2b3a55; --border2:#3a4d70;
+    --jp1:#8ab4ff; --jp2:#c4b5fd;
+  }
+  [data-theme="light"]{
+    --bg:#f4f6fb; --panel:#ffffff; --panel2:#eef2f9; --row:#ffffff;
+    --text:#12203a; --muted:#5a6b86; --faint:#8291a8;
+    --accent:#3b5bdb; --accent2:#7048e8; --good:#0f9d58; --bad:#d64545; --warn:#c77800;
+    --border:#dde4ef; --border2:#c7d2e3;
+    --jp1:#3b5bdb; --jp2:#7048e8;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Hiragino Sans","Noto Sans JP",sans-serif;
+    padding-left:env(safe-area-inset-left); padding-right:env(safe-area-inset-right);
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:820px;margin:0 auto;padding:0 14px 120px;}
+  /* Header */
+  header{
+    position:sticky;top:0;z-index:40;background:var(--bg);
+    padding-top:calc(env(safe-area-inset-top) + 10px);padding-bottom:8px;
+    border-bottom:1px solid var(--border);
+  }
+  .hrow{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:820px;margin:0 auto;padding:0 14px;}
+  .title{font-size:19px;font-weight:800;letter-spacing:.2px;}
+  .title small{font-weight:600;color:var(--muted);font-size:12px;margin-left:6px;}
+  .hbtns{display:flex;gap:6px;align-items:center;}
+  .streak{font-size:13px;color:var(--muted);font-weight:600;background:var(--panel);border:1px solid var(--border);padding:5px 9px;border-radius:999px;}
+  .iconbtn{background:var(--panel);border:1px solid var(--border);color:var(--text);border-radius:10px;width:38px;height:38px;font-size:16px;cursor:pointer;}
+  /* Tabs */
+  nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 14px 2px;max-width:820px;margin:0 auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+  nav.tabs::-webkit-scrollbar{display:none;}
+  .tab{flex:0 0 auto;background:var(--panel);border:1px solid var(--border);color:var(--muted);
+    padding:9px 14px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;min-height:40px;}
+  .tab.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+  [data-theme="light"] .tab.active{color:#fff;}
+  /* Panels */
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px;margin-top:14px;}
+  .muted{color:var(--muted);}
+  .faint{color:var(--faint);}
+  .center{text-align:center;}
+  h2.sec{font-size:15px;margin:2px 0 10px;font-weight:800;letter-spacing:.3px;}
+  /* Lesson filter */
+  .filter{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+  .pill{background:var(--panel2);border:1px solid var(--border);color:var(--muted);padding:7px 11px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer;min-height:36px;}
+  .pill.on{background:var(--accent2);border-color:var(--accent2);color:#fff;}
+  .search{width:100%;font-size:16px;padding:11px 13px;border-radius:12px;border:1px solid var(--border);background:var(--panel2);color:var(--text);margin-bottom:10px;}
+  /* Review rows */
+  .review-row{display:flex;align-items:center;gap:12px;background:var(--row);border:1px solid var(--border);border-radius:14px;padding:11px 13px;margin-bottom:9px;}
+  .ren{flex:1 1 40%;font-size:15px;color:var(--text);}
+  .ren .lz{display:inline-block;font-size:11px;font-weight:700;color:var(--muted);background:var(--panel2);border:1px solid var(--border);border-radius:6px;padding:1px 6px;margin-right:7px;}
+  .rjpwrap{flex:1 1 42%;text-align:center;min-width:0;}
+  .rjp{font-size:30px;font-weight:800;line-height:1.15;color:var(--jp1);}
+  @supports ((-webkit-background-clip:text) or (background-clip:text)){
+    .rjp{background:linear-gradient(180deg,var(--jp1),var(--jp2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+  }
+  .rromaji{font-size:13px;font-style:italic;color:var(--muted);margin-top:2px;}
+  .rspeak{flex:0 0 auto;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:10px;width:44px;height:44px;font-size:18px;cursor:pointer;}
+  /* Buttons */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--accent);color:#fff;border:none;border-radius:12px;
+    padding:13px 18px;font-size:15px;font-weight:800;cursor:pointer;min-height:48px;}
+  .btn.sec{background:var(--panel2);color:var(--text);border:1px solid var(--border2);}
+  .btn.good{background:var(--good);} .btn.bad{background:var(--bad);}
+  .btn.wide{width:100%;}
+  .btnrow{display:flex;gap:9px;flex-wrap:wrap;}
+  .btnrow .btn{flex:1 1 0;}
+  .seg{display:inline-flex;background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:4px;gap:4px;}
+  .seg button{border:none;background:transparent;color:var(--muted);font-weight:800;font-size:13.5px;padding:8px 14px;border-radius:9px;cursor:pointer;min-height:40px;}
+  .seg button.on{background:var(--accent);color:#fff;}
+  /* Card (flashcard) */
+  .card{background:var(--panel2);border:1px solid var(--border);border-radius:18px;padding:26px 16px;text-align:center;margin:6px 0 12px;min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;}
+  .bigkanji{font-size:76px;font-weight:800;line-height:1;color:var(--text);}
+  .bigkana{font-size:52px;font-weight:800;line-height:1.1;color:var(--text);}
+  .bigmean{font-size:32px;font-weight:800;color:var(--text);}
+  .prompt{font-size:13px;font-weight:700;letter-spacing:.4px;color:var(--muted);text-transform:uppercase;}
+  .ans{font-size:20px;color:var(--text);}
+  .ans .kana{color:var(--jp1);font-weight:700;}
+  .progress{font-size:12.5px;color:var(--faint);text-align:center;margin-bottom:6px;}
+  /* Write / draw */
+  #hwHost{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:8px 0;}
+  .hwslot{width:200px;height:200px;background:var(--panel2);border:1px dashed var(--border2);border-radius:14px;position:relative;}
+  .gridline{stroke:var(--border2);stroke-width:1;stroke-dasharray:4 4;}
+  #freeCanvasWrap{display:flex;justify-content:center;}
+  #freeCanvas{background:var(--panel2);border:1px dashed var(--border2);border-radius:14px;touch-action:none;width:280px;height:280px;}
+  .revealbox{text-align:center;margin-top:8px;}
+  .revealbox .rk{font-size:64px;font-weight:800;color:var(--jp1);}
+  .flash{animation:fl .5s ease;}
+  @keyframes fl{0%{background:var(--good)}100%{}}
+  .charstep{display:flex;gap:6px;justify-content:center;margin:6px 0;flex-wrap:wrap;}
+  .chip{font-size:22px;font-weight:800;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--panel2);border:1px solid var(--border);color:var(--faint);}
+  .chip.done{color:var(--good);border-color:var(--good);}
+  .chip.cur{color:var(--text);border-color:var(--accent);}
+  .kctx{font-size:20px;color:var(--muted);}
+  .msg{font-size:13.5px;text-align:center;margin-top:8px;min-height:18px;}
+  .msg.good{color:var(--good);} .msg.bad{color:var(--bad);}
+  /* Add form */
+  .field{display:flex;flex-direction:column;gap:5px;margin-bottom:10px;}
+  .field label{font-size:12.5px;font-weight:700;color:var(--muted);}
+  .field input,.field select,textarea{font-size:16px;padding:11px 12px;border-radius:11px;border:1px solid var(--border);background:var(--panel2);color:var(--text);width:100%;}
+  .uitem{display:flex;align-items:center;gap:10px;background:var(--row);border:1px solid var(--border);border-radius:12px;padding:9px 12px;margin-bottom:7px;}
+  .uitem .k{font-size:24px;font-weight:800;color:var(--jp1);}
+  .uitem .m{flex:1;font-size:13.5px;}
+  .del{background:transparent;border:1px solid var(--bad);color:var(--bad);border-radius:9px;padding:6px 10px;font-weight:700;cursor:pointer;}
+  .hint{font-size:12.5px;color:var(--faint);margin-top:4px;}
+  .empty{text-align:center;color:var(--muted);padding:30px 10px;font-size:14px;}
+  a.link{color:var(--accent);}
+  @media (hover:hover) and (pointer:fine){
+    .btn:hover{filter:brightness(1.08);} .pill:hover,.tab:hover{border-color:var(--border2);}
+    .rspeak:hover,.iconbtn:hover{border-color:var(--accent);}
+  }
+  @media (max-width:520px){
+    .rjp{font-size:26px;} .bigkanji{font-size:64px;} .ren{flex-basis:38%;}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div class="title">漢字 Kanji Practice<small>N5</small></div>
+    <div class="hbtns">
+      <span class="streak" id="streak">🔥 0</span>
+      <button class="iconbtn" id="themeBtn" title="Theme">🌙</button>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-tab="review">📖 Review</button>
+    <button class="tab" data-tab="recall">🧠 Recall</button>
+    <button class="tab" data-tab="reading">🗣 Reading</button>
+    <button class="tab" data-tab="write">✍️ Write</button>
+    <button class="tab" data-tab="add">➕ Add</button>
+  </nav>
+</header>
+
+<div class="wrap">
+  <!-- REVIEW -->
+  <section id="view-review"></section>
+  <!-- RECALL -->
+  <section id="view-recall" style="display:none"></section>
+  <!-- READING -->
+  <section id="view-reading" style="display:none"></section>
+  <!-- WRITE -->
+  <section id="view-write" style="display:none"></section>
+  <!-- ADD -->
+  <section id="view-add" style="display:none"></section>
+  <footer style="text-align:center;color:var(--faint);font-size:12px;padding:20px 0 10px;">漢字 Kanji Practice · v1.0.0 · 32 items · Lessons 1–8 · built 2026-07-03</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js" defer></script>
+<script>
+"use strict";
+/* ---------------- Seed data (Lessons 1–8, JLPT N5) ---------------- */
+var SEED = [{"l": 1, "jp": "一", "r": "いち", "e": "one"}, {"l": 1, "jp": "二", "r": "に", "e": "two"}, {"l": 1, "jp": "三", "r": "さん", "e": "three"}, {"l": 1, "jp": "四", "r": "し・よん", "e": "four"}, {"l": 2, "jp": "五", "r": "ご", "e": "five"}, {"l": 2, "jp": "六", "r": "ろく", "e": "six"}, {"l": 2, "jp": "七", "r": "しち・なな", "e": "seven"}, {"l": 2, "jp": "八", "r": "はち", "e": "eight"}, {"l": 3, "jp": "九", "r": "きゅう・く", "e": "nine"}, {"l": 3, "jp": "十", "r": "じゅう", "e": "ten"}, {"l": 3, "jp": "十一", "r": "じゅういち", "e": "eleven"}, {"l": 3, "jp": "十二", "r": "じゅうに", "e": "twelve"}, {"l": 4, "jp": "口", "r": "くち", "e": "mouth"}, {"l": 4, "jp": "日", "r": "ひ・にち", "e": "day; sun"}, {"l": 4, "jp": "白い", "r": "しろい", "e": "white"}, {"l": 4, "jp": "百", "r": "ひゃく", "e": "hundred"}, {"l": 5, "jp": "千", "r": "せん", "e": "thousand"}, {"l": 5, "jp": "万", "r": "まん", "e": "ten thousand"}, {"l": 5, "jp": "人", "r": "ひと・じん", "e": "person"}, {"l": 5, "jp": "分", "r": "ふん・ぶん", "e": "minute; part"}, {"l": 6, "jp": "土", "r": "ど・つち", "e": "earth, soil (Saturday)"}, {"l": 6, "jp": "時", "r": "じ・とき", "e": "time; o'clock"}, {"l": 6, "jp": "週", "r": "しゅう", "e": "week"}, {"l": 6, "jp": "月", "r": "つき・げつ", "e": "month; moon"}, {"l": 7, "jp": "午", "r": "ご", "e": "noon"}, {"l": 7, "jp": "年", "r": "とし・ねん", "e": "year"}, {"l": 7, "jp": "今", "r": "いま", "e": "now"}, {"l": 7, "jp": "たった今", "r": "たったいま", "e": "just now"}, {"l": 8, "jp": "今日", "r": "きょう", "e": "today"}, {"l": 8, "jp": "今年", "r": "ことし", "e": "this year"}, {"l": 8, "jp": "今週", "r": "こんしゅう", "e": "this week"}, {"l": 8, "jp": "今月", "r": "こんげつ", "e": "this month"}];
+
+/* ---------------- Storage helpers ---------------- */
+var LS = {
+  get:function(k,d){ try{ var v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(e){ return d; } },
+  set:function(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+};
+var KEY_USER="kp_user_items_v1", KEY_LEIT="kp_leitner_v1", KEY_THEME="kp_theme_v1",
+    KEY_LESS="kp_lessons_v1", KEY_STREAK="kp_streak_v1";
+
+/* ---------------- Model ---------------- */
+function isKanji(ch){ var c=ch.codePointAt(0);
+  return (c>=0x4e00&&c<=0x9faf)||(c>=0x3400&&c<=0x4dbf); }
+function drawChars(jp){ var out=[]; for(var i=0;i<jp.length;i++){ if(isKanji(jp[i])) out.push(jp[i]); } return out; }
+function makeItem(o){
+  return { id:"kanji:"+o.l+":"+o.jp, l:o.l, jp:o.jp, r:o.r||"", e:o.e||"",
+           draw:drawChars(o.jp), user:!!o.user };
+}
+var userItems = LS.get(KEY_USER,[]).map(function(o){o.user=true;return makeItem(o);});
+var ITEMS = SEED.map(makeItem).concat(userItems);
+function rebuildItems(){
+  userItems = LS.get(KEY_USER,[]).map(function(o){o.user=true;return makeItem(o);});
+  ITEMS = SEED.map(makeItem).concat(userItems);
+}
+/* Leitner */
+var leit = LS.get(KEY_LEIT,{});
+function box(id){ return leit[id]||1; }
+function grade(id,ok){ var b=box(id); leit[id]= ok?Math.min(5,b+1):1; LS.set(KEY_LEIT,leit); }
+function weightedPick(pool){
+  if(!pool.length) return null;
+  var w={1:8,2:5,3:3,4:2,5:1}, bag=[];
+  pool.forEach(function(it){ var n=w[box(it.id)]||1; for(var i=0;i<n;i++) bag.push(it); });
+  return bag[Math.floor(Math.random()*bag.length)];
+}
+
+/* Lesson selection (shared) */
+function allLessons(){ var s={}; ITEMS.forEach(function(it){s[it.l]=1;}); return Object.keys(s).map(Number).sort(function(a,b){return a-b;}); }
+var selLessons = LS.get(KEY_LESS,null); // null = all
+function lessonsInUse(){ return selLessons && selLessons.length ? selLessons : allLessons(); }
+function pool(){ var L=lessonsInUse(); return ITEMS.filter(function(it){ return L.indexOf(it.l)>=0; }); }
+function saveLessons(){ LS.set(KEY_LESS,selLessons); }
+
+/* ---------------- Audio (TTS) ---------------- */
+var jaVoice=null, audioReady=false;
+function pickVoice(vs){
+  var pref=["Kyoko","Otoya","Google 日本語","Microsoft Haruka","Microsoft Ayumi","Hattori","O-ren"];
+  for(var p=0;p<pref.length;p++){ for(var i=0;i<vs.length;i++){ if(vs[i].name&&vs[i].name.indexOf(pref[p])>=0) return vs[i]; } }
+  for(var j=0;j<vs.length;j++){ if(vs[j].lang&&vs[j].lang.toLowerCase().indexOf("ja")===0) return vs[j]; }
+  return null;
+}
+function loadVoices(tries){
+  if(!("speechSynthesis" in window)) return;
+  var vs=speechSynthesis.getVoices();
+  if(vs&&vs.length){ jaVoice=pickVoice(vs); }
+  else if((tries||0)<12){ setTimeout(function(){loadVoices((tries||0)+1);},200); }
+}
+if("speechSynthesis" in window){ loadVoices(0); speechSynthesis.onvoiceschanged=function(){loadVoices(0);}; }
+function unlockAudio(){ if(audioReady||!("speechSynthesis" in window))return; try{ var u=new SpeechSynthesisUtterance(""); u.volume=0; speechSynthesis.speak(u); audioReady=true; }catch(e){} }
+window.addEventListener("pointerdown",unlockAudio,{once:true});
+window.addEventListener("touchstart",unlockAudio,{once:true});
+function speak(text){
+  if(!("speechSynthesis" in window)||!text)return;
+  try{ speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(text);
+    u.lang="ja-JP"; if(jaVoice)u.voice=jaVoice; u.rate=0.8; u.pitch=1;
+    speechSynthesis.speak(u); }catch(e){}
+}
+
+/* ---------------- Streak ---------------- */
+function todayStr(){ var d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
+function bumpStreak(){
+  var s=LS.get(KEY_STREAK,{last:null,count:0}); var t=todayStr();
+  if(s.last===t){ return s.count; }
+  var y=new Date(); y.setDate(y.getDate()-1);
+  var ys=y.getFullYear()+"-"+(y.getMonth()+1)+"-"+y.getDate();
+  s.count = (s.last===ys)? s.count+1 : 1; s.last=t; LS.set(KEY_STREAK,s); return s.count;
+}
+function renderStreak(){ var s=LS.get(KEY_STREAK,{count:0}); var el=$("streak"); if(el) el.textContent="🔥 "+(s.count||0); }
+var streakTouched=false;
+function touchStreak(){ if(streakTouched)return; streakTouched=true; bumpStreak(); renderStreak(); }
+
+/* ---------------- Utils ---------------- */
+function $(id){ return document.getElementById(id); }
+function el(tag,cls,html){ var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e; }
+function esc(s){ return (s+"").replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+
+/* ---------------- Lesson filter widget ---------------- */
+function lessonFilter(onChange){
+  var box=el("div","filter");
+  var all=allLessons();
+  var pAll=el("button","pill"+((!selLessons||!selLessons.length)?" on":""),"All");
+  pAll.onclick=function(){ selLessons=null; saveLessons(); onChange(); };
+  box.appendChild(pAll);
+  all.forEach(function(L){
+    var on=selLessons&&selLessons.indexOf(L)>=0;
+    var p=el("button","pill"+(on?" on":""),"L"+L);
+    p.onclick=function(){
+      if(!selLessons)selLessons=[];
+      var i=selLessons.indexOf(L);
+      if(i>=0)selLessons.splice(i,1); else selLessons.push(L);
+      if(!selLessons.length)selLessons=null;
+      saveLessons(); onChange();
+    };
+    box.appendChild(p);
+  });
+  return box;
+}
+
+/* ================= REVIEW ================= */
+var reviewQuery="";
+function renderReview(){
+  var v=$("view-review"); v.innerHTML="";
+  var p=el("div","panel");
+  p.appendChild(el("h2","sec","Review — browse everything you've learned"));
+  p.appendChild(lessonFilter(renderReview));
+  var s=el("input","search"); s.type="search"; s.placeholder="Search kanji, reading, or meaning…"; s.value=reviewQuery;
+  s.oninput=function(){ reviewQuery=s.value; drawRows(); };
+  p.appendChild(s);
+  var list=el("div"); list.id="revList"; p.appendChild(list);
+  v.appendChild(p);
+  drawRows();
+  function drawRows(){
+    var q=reviewQuery.trim().toLowerCase();
+    var data=pool().filter(function(it){
+      if(!q)return true;
+      return it.jp.toLowerCase().indexOf(q)>=0||it.r.toLowerCase().indexOf(q)>=0||it.e.toLowerCase().indexOf(q)>=0;
+    });
+    list.innerHTML="";
+    if(!data.length){ list.appendChild(el("div","empty","No matches.")); return; }
+    data.forEach(function(it){
+      var row=el("div","review-row");
+      row.appendChild(el("div","ren",'<span class="lz">L'+it.l+'</span>'+esc(it.e)));
+      var w=el("div","rjpwrap"); w.appendChild(el("div","rjp",esc(it.jp))); w.appendChild(el("div","rromaji",esc(it.r)));
+      row.appendChild(w);
+      var sp=el("button","rspeak","🔊"); sp.onclick=function(){ unlockAudio(); speak(it.jp); };
+      row.appendChild(sp);
+      row.onclick=function(e){ if(e.target!==sp){ speak(it.jp); } };
+      list.appendChild(row);
+    });
+  }
+}
+
+/* ================= RECALL (Kanji -> meaning) ================= */
+var recallCur=null, recallShown=false;
+function renderRecall(){
+  var v=$("view-recall"); v.innerHTML="";
+  var p=el("div","panel");
+  p.appendChild(el("h2","sec","Recall — see the kanji, remember the meaning"));
+  p.appendChild(lessonFilter(function(){ recallCur=null; renderRecall(); }));
+  var stage=el("div"); stage.id="recallStage"; p.appendChild(stage);
+  v.appendChild(p);
+  drawRecall();
+}
+function drawRecall(){
+  var st=$("recallStage"); if(!st)return; st.innerHTML="";
+  var pl=pool(); if(!pl.length){ st.appendChild(el("div","empty","No items in the selected lessons.")); return; }
+  if(!recallCur){ recallCur=weightedPick(pl); recallShown=false; }
+  var it=recallCur;
+  var card=el("div","card");
+  card.appendChild(el("div","prompt","What does this mean?"));
+  card.appendChild(el("div","bigkanji",esc(it.jp)));
+  if(recallShown){
+    card.appendChild(el("div","ans",'<span class="kana">'+esc(it.r)+'</span>'));
+    card.appendChild(el("div","bigmean",esc(it.e)));
+  }
+  st.appendChild(card);
+  var sp=el("button","btn sec wide","🔊 Hear it"); sp.onclick=function(){ unlockAudio(); speak(it.jp); };
+  st.appendChild(sp);
+  st.appendChild(el("div","",'<div style="height:8px"></div>'));
+  if(!recallShown){
+    var rev=el("button","btn wide","Reveal answer");
+    rev.onclick=function(){ recallShown=true; speak(it.jp); drawRecall(); };
+    st.appendChild(rev);
+  } else {
+    var row=el("div","btnrow");
+    var miss=el("button","btn bad","✗ Missed"); miss.onclick=function(){ grade(it.id,false); next(); };
+    var got=el("button","btn good","✓ Got it"); got.onclick=function(){ grade(it.id,true); touchStreak(); next(); };
+    row.appendChild(miss); row.appendChild(got); st.appendChild(row);
+  }
+  function next(){ recallCur=weightedPick(pool()); recallShown=false; drawRecall(); }
+}
+
+/* ================= READING (Kanji <-> kana) ================= */
+var readDir="j2k", readCur=null, readShown=false; // j2k: kanji->reading ; k2j: reading->kanji
+function renderReading(){
+  var v=$("view-reading"); v.innerHTML="";
+  var p=el("div","panel");
+  p.appendChild(el("h2","sec","Reading — link the kanji with its kana"));
+  var seg=el("div","seg");
+  var b1=el("button",readDir==="j2k"?"on":"","漢字 → かな");
+  var b2=el("button",readDir==="k2j"?"on":"","かな → 漢字");
+  b1.onclick=function(){ readDir="j2k"; readCur=null; renderReading(); };
+  b2.onclick=function(){ readDir="k2j"; readCur=null; renderReading(); };
+  seg.appendChild(b1); seg.appendChild(b2);
+  var segWrap=el("div","center"); segWrap.style.marginBottom="10px"; segWrap.appendChild(seg);
+  p.appendChild(segWrap);
+  p.appendChild(lessonFilter(function(){ readCur=null; renderReading(); }));
+  var stage=el("div"); stage.id="readStage"; p.appendChild(stage);
+  v.appendChild(p);
+  drawReading();
+}
+function drawReading(){
+  var st=$("readStage"); if(!st)return; st.innerHTML="";
+  var pl=pool(); if(!pl.length){ st.appendChild(el("div","empty","No items in the selected lessons.")); return; }
+  if(!readCur){ readCur=weightedPick(pl); readShown=false; }
+  var it=readCur;
+  var card=el("div","card");
+  if(readDir==="j2k"){
+    card.appendChild(el("div","prompt","How is this read?"));
+    card.appendChild(el("div","bigkanji",esc(it.jp)));
+    if(readShown) card.appendChild(el("div","ans",'<span class="kana">'+esc(it.r)+'</span> · '+esc(it.e)));
+  } else {
+    card.appendChild(el("div","prompt","Which kanji is this?"));
+    card.appendChild(el("div","bigkana",esc(it.r)));
+    if(readShown){ card.appendChild(el("div","ans",'<span class="kana">'+esc(it.jp)+'</span> · '+esc(it.e))); }
+  }
+  st.appendChild(card);
+  var sp=el("button","btn sec wide","🔊 Hear it"); sp.onclick=function(){ unlockAudio(); speak(it.jp); };
+  st.appendChild(sp); st.appendChild(el("div","",'<div style="height:8px"></div>'));
+  if(!readShown){
+    var rev=el("button","btn wide","Reveal"); rev.onclick=function(){ readShown=true; speak(it.jp); drawReading(); };
+    st.appendChild(rev);
+  } else {
+    var row=el("div","btnrow");
+    var miss=el("button","btn bad","✗ Missed"); miss.onclick=function(){ grade(it.id,false); nx(); };
+    var got=el("button","btn good","✓ Got it"); got.onclick=function(){ grade(it.id,true); touchStreak(); nx(); };
+    row.appendChild(miss); row.appendChild(got); st.appendChild(row);
+  }
+  function nx(){ readCur=weightedPick(pool()); readShown=false; drawReading(); }
+}
+
+/* ================= WRITE (meaning -> draw kanji) ================= */
+var writeMode="guided", writeCur=null, writeCharIdx=0, hwWriter=null, dataCache={};
+function renderWrite(){
+  var v=$("view-write"); v.innerHTML="";
+  var p=el("div","panel");
+  p.appendChild(el("h2","sec","Write — see the meaning, draw the kanji"));
+  var seg=el("div","seg");
+  var b1=el("button",writeMode==="guided"?"on":"","Guided");
+  var b2=el("button",writeMode==="free"?"on":"","Free-draw");
+  b1.onclick=function(){ writeMode="guided"; writeCur=null; renderWrite(); };
+  b2.onclick=function(){ writeMode="free"; writeCur=null; renderWrite(); };
+  seg.appendChild(b1); seg.appendChild(b2);
+  var sw=el("div","center"); sw.style.marginBottom="10px"; sw.appendChild(seg); p.appendChild(sw);
+  p.appendChild(lessonFilter(function(){ writeCur=null; renderWrite(); }));
+  var stage=el("div"); stage.id="writeStage"; p.appendChild(stage);
+  v.appendChild(p);
+  if(writeMode==="guided") drawGuided(); else drawFree();
+}
+function newWriteCard(){ writeCur=weightedPick(pool()); writeCharIdx=0; }
+
+/* --- Guided (HanziWriter) --- */
+function loadCharData(char){
+  if(dataCache[char]) return Promise.resolve(dataCache[char]);
+  var urls=[
+    "https://cdn.jsdelivr.net/gh/mnako/hanzi-writer-data-ja@master/data/"+encodeURIComponent(char)+".json",
+    "https://raw.githubusercontent.com/mnako/hanzi-writer-data-ja/master/data/"+encodeURIComponent(char)+".json"
+  ];
+  return urls.reduce(function(pr,url){
+    return pr.catch(function(){ return fetch(url).then(function(r){ if(!r.ok)throw 0; return r.json(); }); });
+  }, Promise.reject()).then(function(d){ dataCache[char]=d; return d; });
+}
+function drawGuided(){
+  var st=$("writeStage"); if(!st)return; st.innerHTML="";
+  var pl=pool(); if(!pl.length){ st.appendChild(el("div","empty","No items in the selected lessons.")); return; }
+  if(!writeCur) newWriteCard();
+  var it=writeCur, chars=it.draw;
+  st.appendChild(promptBlock(it));
+  if(!chars.length){ st.appendChild(el("div","empty","This item has no kanji to draw (kana only).")); st.appendChild(nextBtn()); return; }
+  // step chips
+  var chip=el("div","charstep");
+  chars.forEach(function(c,i){ chip.appendChild(el("div","chip"+(i<writeCharIdx?" done":(i===writeCharIdx?" cur":"")),esc(c))); });
+  st.appendChild(chip);
+  st.appendChild(el("div","progress","Stroke the highlighted kanji · character "+(writeCharIdx+1)+" of "+chars.length));
+  var host=el("div"); host.id="hwHost";
+  var slot=el("div","hwslot"); slot.id="hwSlot"; host.appendChild(slot);
+  st.appendChild(host);
+  var msg=el("div","msg"); msg.id="hwMsg"; st.appendChild(msg);
+  var row=el("div","btnrow");
+  var animate=el("button","btn sec","👁 Show me"); animate.onclick=function(){ if(hwWriter){ hwWriter.animateCharacter(); } };
+  var again=el("button","btn sec","↺ Restart"); again.onclick=function(){ startQuiz(chars[writeCharIdx]); };
+  row.appendChild(animate); row.appendChild(again); st.appendChild(row);
+  var row2=el("div","btnrow"); row2.style.marginTop="9px";
+  var skip=el("button","btn sec","Skip →"); skip.onclick=function(){ advance(true); };
+  row2.appendChild(skip); row2.appendChild(nextBtn()); st.appendChild(row2);
+
+  if(typeof HanziWriter==="undefined"){
+    $("hwMsg").className="msg bad";
+    $("hwMsg").textContent="Stroke engine still loading… check your connection, or use Free-draw.";
+    return;
+  }
+  startQuiz(chars[writeCharIdx]);
+
+  function startQuiz(char){
+    slot.innerHTML=""; if(hwWriter){ try{hwWriter.cancelQuiz&&hwWriter.cancelQuiz();}catch(e){} hwWriter=null; }
+    $("hwMsg").className="msg"; $("hwMsg").textContent="Loading strokes…";
+    hwWriter=HanziWriter.create(slot,char,{
+      width:200,height:200,padding:6,
+      showCharacter:false,showOutline:true,showHintAfterMisses:3,
+      highlightOnComplete:true,drawingWidth:26,
+      strokeColor:getCss("--jp1"),outlineColor:getCss("--border2"),
+      highlightColor:getCss("--accent"),drawingColor:getCss("--accent2"),
+      charDataLoader:function(c,onComplete){ loadCharData(c).then(onComplete).catch(function(){ dataFail(); }); }
+    });
+    hwWriter.quiz({
+      onMistake:function(){ var m=$("hwMsg"); if(m){m.className="msg bad"; m.textContent="Not quite — try that stroke again.";} },
+      onCorrectStroke:function(){ var m=$("hwMsg"); if(m){m.className="msg"; m.textContent="Good ✓";} },
+      onComplete:function(s){ var m=$("hwMsg"); if(m){m.className="msg good"; m.textContent=(s&&s.totalMistakes?("Done — "+s.totalMistakes+" slip(s)"):"Perfect! ✓");} speak(char); setTimeout(function(){ advance(false); },700); }
+    });
+    setTimeout(function(){ var m=$("hwMsg"); if(m&&m.textContent==="Loading strokes…"){ m.textContent="Draw over the outline."; } },900);
+  }
+  function dataFail(){ var m=$("hwMsg"); if(m){ m.className="msg bad"; m.textContent="Couldn't load stroke data for “"+chars[writeCharIdx]+"”. Try again or use Free-draw."; } }
+  function advance(skipped){
+    if(!skipped){ if(writeCharIdx===chars.length-1){ grade(it.id,true); touchStreak(); } }
+    if(writeCharIdx<chars.length-1){ writeCharIdx++; drawGuided(); }
+    else { // finished word
+      st.innerHTML=""; st.appendChild(promptBlock(it));
+      var done=el("div","card"); done.appendChild(el("div","bigkanji",esc(it.jp)));
+      done.appendChild(el("div","ans",'<span class="kana">'+esc(it.r)+'</span> · '+esc(it.e)));
+      done.appendChild(el("div","msg good",skipped?"Word skipped":"Word complete! ✓"));
+      st.appendChild(done);
+      st.appendChild(nextBtn(true));
+    }
+  }
+}
+function promptBlock(it){
+  var b=el("div","card"); b.style.minHeight="120px";
+  b.appendChild(el("div","prompt","Write the kanji for"));
+  b.appendChild(el("div","bigmean",esc(it.e)));
+  b.appendChild(el("div","ans",'reading: <span class="kana">'+esc(it.r)+'</span>'));
+  if(it.draw.length<it.jp.length){ b.appendChild(el("div","kctx","word: "+esc(it.jp)+"  (draw the kanji only)")); }
+  return b;
+}
+function nextBtn(big){
+  var b=el("button","btn"+(big?" wide":""),"Next word →");
+  b.onclick=function(){ newWriteCard(); if(writeMode==="guided")drawGuided(); else drawFree(); };
+  if(!big) b.style.flex="1 1 0";
+  return b;
+}
+function getCss(v){ try{ return getComputedStyle(document.documentElement).getPropertyValue(v).trim()||"#888"; }catch(e){ return "#888"; } }
+
+/* --- Free-draw --- */
+var freeRevealed=false;
+function drawFree(){
+  var st=$("writeStage"); if(!st)return; st.innerHTML="";
+  var pl=pool(); if(!pl.length){ st.appendChild(el("div","empty","No items in the selected lessons.")); return; }
+  if(!writeCur) newWriteCard();
+  var it=writeCur; freeRevealed=false;
+  st.appendChild(promptBlock(it));
+  var wrap=el("div"); wrap.id="freeCanvasWrap";
+  var cv=el("canvas"); cv.id="freeCanvas"; cv.width=280; cv.height=280; wrap.appendChild(cv);
+  st.appendChild(wrap);
+  var reveal=el("div","revealbox"); reveal.id="freeReveal"; st.appendChild(reveal);
+  var row=el("div","btnrow"); row.style.marginTop="10px";
+  var clr=el("button","btn sec","Clear"); clr.onclick=function(){ clearCanvas(cv); };
+  var rev=el("button","btn","Reveal answer"); rev.onclick=function(){ showReveal(it); };
+  row.appendChild(clr); row.appendChild(rev); st.appendChild(row);
+  var grow=el("div","btnrow"); grow.id="freeGrade"; grow.style.marginTop="9px"; grow.style.display="none";
+  var miss=el("button","btn bad","✗ Missed"); miss.onclick=function(){ grade(it.id,false); nx(); };
+  var got=el("button","btn good","✓ Got it"); got.onclick=function(){ grade(it.id,true); touchStreak(); nx(); };
+  grow.appendChild(miss); grow.appendChild(got); st.appendChild(grow);
+  setupCanvas(cv);
+  function nx(){ newWriteCard(); drawFree(); }
+}
+function showReveal(it){
+  freeRevealed=true; var r=$("freeReveal"); if(r){ r.innerHTML='<div class="rk">'+esc(it.jp)+'</div><div class="ans"><span class="kana">'+esc(it.r)+'</span> · '+esc(it.e)+'</div>'; }
+  speak(it.jp);
+  var g=$("freeGrade"); if(g) g.style.display="flex";
+}
+function clearCanvas(cv){ var c=cv.getContext("2d"); c.clearRect(0,0,cv.width,cv.height); drawGuides(cv); }
+function drawGuides(cv){
+  var c=cv.getContext("2d"); c.save(); c.strokeStyle=getCss("--border2"); c.setLineDash([5,5]); c.lineWidth=1;
+  c.beginPath(); c.moveTo(cv.width/2,0); c.lineTo(cv.width/2,cv.height);
+  c.moveTo(0,cv.height/2); c.lineTo(cv.width,cv.height/2); c.stroke(); c.restore();
+}
+function setupCanvas(cv){
+  var c=cv.getContext("2d"); drawGuides(cv);
+  var drawing=false, last=null;
+  function pos(e){ var r=cv.getBoundingClientRect(); var x=(e.clientX!=null?e.clientX:(e.touches&&e.touches[0].clientX)); var y=(e.clientY!=null?e.clientY:(e.touches&&e.touches[0].clientY)); return {x:(x-r.left)*(cv.width/r.width),y:(y-r.top)*(cv.height/r.height)}; }
+  function start(e){ drawing=true; last=pos(e); e.preventDefault&&e.preventDefault(); }
+  function move(e){ if(!drawing)return; var p=pos(e); c.strokeStyle=getCss("--text"); c.lineWidth=8; c.lineCap="round"; c.lineJoin="round"; c.beginPath(); c.moveTo(last.x,last.y); c.lineTo(p.x,p.y); c.stroke(); last=p; e.preventDefault&&e.preventDefault(); }
+  function end(){ drawing=false; }
+  if(window.PointerEvent){
+    cv.addEventListener("pointerdown",start); cv.addEventListener("pointermove",move);
+    window.addEventListener("pointerup",end);
+  } else {
+    cv.addEventListener("mousedown",start); cv.addEventListener("mousemove",move); window.addEventListener("mouseup",end);
+    cv.addEventListener("touchstart",start,{passive:false}); cv.addEventListener("touchmove",move,{passive:false}); window.addEventListener("touchend",end);
+  }
+}
+
+/* ================= ADD / EDIT ================= */
+function renderAdd(){
+  var v=$("view-add"); v.innerHTML="";
+  var p=el("div","panel");
+  p.appendChild(el("h2","sec","Add — grow your list (saved in this browser)"));
+  var f=el("div");
+  f.innerHTML=''+
+    '<div class="field"><label>Kanji / word *</label><input id="fKanji" placeholder="例: 大学"></div>'+
+    '<div class="field"><label>Reading (hiragana/katakana)</label><input id="fRead" placeholder="だいがく"></div>'+
+    '<div class="field"><label>Meaning (English)</label><input id="fMean" placeholder="university"></div>'+
+    '<div class="field"><label>Lesson</label><input id="fLess" type="number" min="1" value="9"></div>';
+  p.appendChild(f);
+  var add=el("button","btn wide","➕ Add item"); p.appendChild(add);
+  var msg=el("div","msg"); msg.id="addMsg"; p.appendChild(msg);
+  add.onclick=function(){
+    var jp=($("fKanji").value||"").trim();
+    if(!jp){ setMsg("addMsg","Enter a kanji or word.",true); return; }
+    var o={l:parseInt($("fLess").value,10)||9, jp:jp, r:($("fRead").value||"").trim(), e:($("fMean").value||"").trim(), user:true};
+    var u=LS.get(KEY_USER,[]);
+    if(u.some(function(x){return x.jp===o.jp&&x.l===o.l;})){ setMsg("addMsg","Already added.",true); return; }
+    u.push(o); LS.set(KEY_USER,u); rebuildItems();
+    $("fKanji").value="";$("fRead").value="";$("fMean").value="";
+    setMsg("addMsg","Added “"+o.jp+"”. It's now in every drill.",false);
+    renderUserList(); refreshCurrentPractice();
+  };
+  p.appendChild(el("div","hint","Tip: readings drive the Reading drill; the kanji characters (not kana) are what you draw in Write."));
+
+  var listPanel=el("div","panel");
+  listPanel.appendChild(el("h2","sec","Your added items"));
+  var ul=el("div"); ul.id="userList"; listPanel.appendChild(ul);
+
+  var ioPanel=el("div","panel");
+  ioPanel.appendChild(el("h2","sec","Backup"));
+  var iorow=el("div","btnrow");
+  var exp=el("button","btn sec","⬇ Export");
+  exp.onclick=function(){ var data=JSON.stringify(LS.get(KEY_USER,[]),null,2); var blob=new Blob([data],{type:"application/json"}); var a=el("a"); a.href=URL.createObjectURL(blob); a.download="kanji-my-items.json"; a.click(); };
+  var imp=el("button","btn sec","⬆ Import");
+  imp.onclick=function(){ $("impFile").click(); };
+  iorow.appendChild(exp); iorow.appendChild(imp); ioPanel.appendChild(iorow);
+  var fi=el("input"); fi.type="file"; fi.id="impFile"; fi.accept="application/json"; fi.style.display="none";
+  fi.onchange=function(){ var file=fi.files[0]; if(!file)return; var rd=new FileReader(); rd.onload=function(){ try{ var arr=JSON.parse(rd.result); if(!Array.isArray(arr))throw 0; var cur=LS.get(KEY_USER,[]); arr.forEach(function(o){ if(o&&o.jp&&!cur.some(function(x){return x.jp===o.jp&&x.l===o.l;})) cur.push({l:o.l||9,jp:o.jp,r:o.r||"",e:o.e||"",user:true}); }); LS.set(KEY_USER,cur); rebuildItems(); renderUserList(); setMsg("addMsg","Imported "+arr.length+" item(s).",false); refreshCurrentPractice(); }catch(e){ setMsg("addMsg","Import failed — not a valid export file.",true); } }; rd.readAsText(file); };
+  ioPanel.appendChild(fi);
+  ioPanel.appendChild(el("div","hint","Export saves your added items to a file. Progress (streak, memory) always lives in this browser."));
+
+  v.appendChild(p); v.appendChild(listPanel); v.appendChild(ioPanel);
+  renderUserList();
+}
+function renderUserList(){
+  var ul=$("userList"); if(!ul)return; ul.innerHTML="";
+  var u=LS.get(KEY_USER,[]);
+  if(!u.length){ ul.appendChild(el("div","empty","Nothing added yet. Your Lessons 1–8 are built in.")); return; }
+  u.slice().reverse().forEach(function(o){
+    var row=el("div","uitem");
+    row.appendChild(el("div","k",esc(o.jp)));
+    row.appendChild(el("div","m",'<div><span class="lz" style="font-size:11px;color:var(--muted)">L'+esc(o.l)+'</span> '+esc(o.r)+'</div><div class="faint">'+esc(o.e)+'</div>'));
+    var d=el("button","del","Delete");
+    d.onclick=function(){ var arr=LS.get(KEY_USER,[]); for(var i=0;i<arr.length;i++){ if(arr[i].jp===o.jp&&arr[i].l===o.l){ arr.splice(i,1); break; } } LS.set(KEY_USER,arr); rebuildItems(); renderUserList(); refreshCurrentPractice(); };
+    row.appendChild(d); ul.appendChild(row);
+  });
+}
+function setMsg(id,t,bad){ var m=$(id); if(m){ m.className="msg "+(bad?"bad":"good"); m.textContent=t; } }
+function refreshCurrentPractice(){
+  recallCur=null; readCur=null; writeCur=null;
+  if(curTab==="review")renderReview();
+}
+
+/* ================= Tabs / boot ================= */
+var curTab="review";
+function show(tab){
+  curTab=tab;
+  ["review","recall","reading","write","add"].forEach(function(t){
+    var vw=$("view-"+t); if(vw) vw.style.display=(t===tab)?"":"none";
+  });
+  var tabs=document.querySelectorAll(".tab");
+  for(var i=0;i<tabs.length;i++){ tabs[i].classList.toggle("active",tabs[i].getAttribute("data-tab")===tab); }
+  if(tab==="review")renderReview();
+  else if(tab==="recall")renderRecall();
+  else if(tab==="reading")renderReading();
+  else if(tab==="write")renderWrite();
+  else if(tab==="add")renderAdd();
+  window.scrollTo(0,0);
+}
+document.getElementById("tabs").addEventListener("click",function(e){
+  var b=e.target.closest(".tab"); if(b) show(b.getAttribute("data-tab"));
+});
+/* Theme */
+function applyTheme(t){ if(t==="light")document.documentElement.setAttribute("data-theme","light"); else document.documentElement.removeAttribute("data-theme"); var tb=$("themeBtn"); if(tb)tb.textContent=(t==="light")?"☀️":"🌙"; var mt=document.querySelector('meta[name=theme-color]'); if(mt)mt.setAttribute("content",t==="light"?"#f4f6fb":"#0f172a"); }
+var savedTheme=LS.get(KEY_THEME,null);
+if(savedTheme==null){ savedTheme=(window.matchMedia&&window.matchMedia("(prefers-color-scheme:light)").matches)?"light":"dark"; }
+applyTheme(savedTheme);
+$("themeBtn").onclick=function(){ savedTheme=(savedTheme==="light")?"dark":"light"; LS.set(KEY_THEME,savedTheme); applyTheme(savedTheme); if(curTab)show(curTab); };
+/* Boot */
+renderStreak();
+show("review");
+</script>
+</body>
+</html>
